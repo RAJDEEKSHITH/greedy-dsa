@@ -9,18 +9,21 @@ struct Meeting {
     int end;
 };
 
+// Comparator: Sort by end time ascending (tie-break by start time ascending)
+bool compareByEnd(const Meeting& a, const Meeting& b) {
+    if (a.end != b.end) return a.end < b.end;
+    return a.start < b.start;
+}
+
 // -----------------------------------------------------------------------------
-// 1. Brute Force: Sort by start time, then recursively Take or Skip each meeting
-// TC: O(2^N) -> Every meeting branches into take/skip
-// SC: O(N)   -> Recursion call stack depth + meetings vector
+// 1. Brute Force: Sorted by end time, recursively Take or Skip
+// TC: O(2^N) | SC: O(N)
 // -----------------------------------------------------------------------------
 int solveBrute(int idx, int lastEnd, const vector<Meeting>& meetings) {
     if (idx == (int)meetings.size()) return 0;
 
-    // Option 1: Skip current meeting
     int skip = solveBrute(idx + 1, lastEnd, meetings);
 
-    // Option 2: Take current meeting (only if it starts strictly after lastEnd)
     int take = 0;
     if (meetings[idx].start > lastEnd) {
         take = 1 + solveBrute(idx + 1, meetings[idx].end, meetings);
@@ -32,22 +35,10 @@ int solveBrute(int idx, int lastEnd, const vector<Meeting>& meetings) {
 int maxMeetingsBrute(vector<int>& start, vector<int>& end) {
     int n = start.size();
     vector<Meeting> meetings(n);
-    for (int i = 0; i < n; i++) {
-        meetings[i] = {start[i], end[i]};
-    }
+    for (int i = 0; i < n; i++) meetings[i] = {start[i], end[i]};
 
-    // Sort by start time so meetings are checked in chronological order
-    sort(meetings.begin(), meetings.end(), [](const Meeting& a, const Meeting& b) {
-        return a.start < b.start;
-    });
-
+    sort(meetings.begin(), meetings.end(), compareByEnd); // Uses same comparator
     return solveBrute(0, -1, meetings);
-}
-
-// Comparator: Sort by end time ascending (tie-break by start time ascending)
-bool compareByEnd(const Meeting& a, const Meeting& b) {
-    if (a.end != b.end) return a.end < b.end;
-    return a.start < b.start;
 }
 
 // -----------------------------------------------------------------------------
